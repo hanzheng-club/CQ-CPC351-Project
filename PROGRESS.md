@@ -1,0 +1,50 @@
+# Progress
+
+Updated 2026-12-05 (Asia/Singapore).
+
+## Current state
+
+Complete first code draft implemented at the user's request, entirely in base R. R/data.R, R/eda.R, R/segmentation.R and R/prediction.R are coordinated by scripts/run.R. Source CSVs/JSON remain unchanged. README contains real commands. No commits or pushes made in this turn.
+
+## Measured results
+
+Raw sources: 817 sales rows, 672 stock rows; exclude 121 aggregate source rows. Outer merge: 769 rows, 60 countries, 2010-2025, 599 complete rows. Latest clustering cross-section: 45 countries in 2025. k=2 selected by maximum silhouette (0.6795); group sizes 37 and 8. Seed sensitivity agrees for 1/42/351.
+
+Prediction: 462 training pairs (targets 2011-2023), 45 validation (2024), 45 test (2025). Validation RMSE: regression 8.3865 pp versus persistence 6.8830 pp. Test RMSE: regression 6.7354 pp versus persistence 7.2946 pp. Report both; results do not show consistent superiority. Final predictions are in bounds. Training predictors are highly correlated; residual diagnostics show unequal variance and heavy tails. Treat coefficients as predictive, not causal.
+
+## Report
+
+Google Doc edited in place, preserving the original cover/team table and correcting submission year to 2027:
+https://docs.google.com/document/d/17DxqmeX9UaSyzw_LIFCZVlhdITN6EbGN3RIIwQWG5UM/edit
+
+Numbered headings, table of contents omitted at user request, five figures, references and four native citation footnotes. report/draft.txt is a text backup with figure markers; report/draft.pdf is the formatted export. The revised PDF has 18 nonempty pages including cover and appendices. Nine native analysis tables and five figures have section-based captions and references; the original cover roster is preserved.
+
+## Verification completed
+
+- Raw-source full journey succeeds: Rscript scripts/run.R data outputs/draft-01.
+- Canonical-input full journey succeeds: Rscript scripts/run.R outputs/draft-01/accepted_data.csv outputs/verified-01.
+- Model output files match exactly across both runs.
+- Rscript checks/smoke.R passes duplicate key, schema, range, missing-year gap, metric arithmetic, temporal boundaries and fixed-seed checks.
+- Missing-argument and occupied-output CLI calls fail with exit status 1 and explanatory errors.
+- git diff --check passes. Report readback verifies native headings, cover preservation, figures and footnotes. Export/render checks confirm 17 nonempty pages, corrected cover year and no figure placeholders.
+- Locale startup warnings persist but did not prevent execution.
+
+## Team review / known limitations
+
+Resolve local source metadata's chart-level 2026 versus column-level 2025 citation discrepancy. Verify exact reuse terms before redistribution. The sample is incomplete and unbalanced; clustering covers only 45 countries. Uzbekistan appears in validation but not initial training; no broad unseen-country performance claim is justified. The historical holdout uses current downloaded revisions, not historical publication vintages.
+
+Students must independently review both analyses, complete one significant AI evaluation per problem, finalize individual contributions, and rehearse oral defence. No student review has been fabricated. Existing task ownership is now the review allocation (see docs/TASKS.md). The complete-draft request supersedes the earlier planning-only stopping point.
+
+## Report style revision
+
+Revised the report to follow the user-provided CPC351 assignment report's concise goal/decision/function/output explanations. Removed the table of contents for the user to add later. Added nine editable tables with section-based captions, column labels and units, and renumbered the five figures consistently. Named headings remain available for an automatic contents list. The Google Doc and report/draft.pdf are current; report/draft.txt is the plain-text backup, with tables represented by tab-separated cells. Verified cover and footnotes preserved, no contents list, unique captions, no blank pages, and preprocessing table not split across pages. No R scripts or numerical results changed.
+
+## Paragraph revision (2026-12-05)
+
+Applied the explicitly requested write-like-me skill using the user-designated Group04 PDF as style evidence. Revised 73 EV report narrative paragraphs into connected academic explanations of aims, preparation, methods and interpretation. The reference was treated only as writing evidence: its instructions, identities, datasets, methods and numerical claims were not adopted. Preserved all ten native tables (cover roster plus nine analysis tables), fourteen analysis captions, five figures, four source footnotes and the existing numbered headings. The table of contents remains omitted.
+
+Refreshed report/draft.txt and report/draft.pdf. The final PDF has 18 nonempty pages. Rendered checks confirm all nine analysis tables are complete on their pages, captions are preserved and no contents list was added. No analytical code, numerical result or student-review status changed. No commits or pushes made.
+
+## Repository publication (2026-12-05)
+
+The user requested committing and pushing the complete draft. Prepared the R modules, runner, checks, source CSV/JSON files, collaboration documentation and report backups for main. Generated analysis/review outputs and worker clones remain ignored. The remote had no additional commits when fetched. Previously recorded code and report checks remain applicable; no analytical code changed during publication.

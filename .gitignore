@@ -1,0 +1,6 @@
+# Local analysis outputs and separate worker clones
+outputs/
+workspaces/
+.Rhistory
+.RData
+.Ruserdata
