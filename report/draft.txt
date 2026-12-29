@@ -1,241 +1,411 @@
-[Figure: see formatted Google Doc/PDF]
 School of Computer Sciences
 Universiti Sains Malaysia
+
 
 CPC351 – Principles of Data Analytics
 Semester 1, Academic Session 2026/2027
 
+
 Project
 
 
-Name	Matric No.	USM email address
-TAN CHIN QIAN	23303562	chinqian2005@student.usm.my
-GOO YONG SHEN	23303995	gooys@student.usm.my
-KYZER PHNEH	23304208	kyzer.phneh@student.usm.my
-TAN JIA HONG	23303405	jiahongtn5@student.usm.my
+
+
+Name
+	Matric No.
+	USM email address
+	TAN CHIN QIAN
+	23303562
+	chinqian2005@student.usm.my
+	GOO YONG SHEN
+	23303995
+	gooys@student.usm.my
+	KYZER PHNEH
+	23304208
+	kyzer.phneh@student.usm.my
+	TAN JIA HONG
+	23303405
+	jiahongtn5@student.usm.my
+
 
 Group 01
 
+
 Date of submission:
 3 January 2027 (Sunday), 11:59 p.m
+________________
+
 
 EV Market Analysis: Country Segmentation and Adoption Prediction
-Analysis date: 4 December 2026. First draft for group review.
+
+
 1.0 Introduction
-Electric vehicle (EV) adoption provides useful information for understanding the development of national vehicle markets. The proportion of electric cars among new sales reflects recent purchasing activity, while their share of the existing fleet reflects adoption accumulated over time. Examining both indicators can therefore support manufacturers, distributors and service providers when comparing markets and planning future activities. This study uses the electric-car definitions provided by Our World in Data (OWID), which include battery-electric vehicles (BEVs) and plug-in hybrid electric vehicles (PHEVs). [Footnote]
+Electric vehicle (EV) adoption provides useful information for understanding the development of national vehicle markets. The proportion of electric cars among new sales reflects recent purchasing activity, while their share of the existing fleet reflects adoption accumulated over time. Examining both indicators can therefore support manufacturers, distributors and service providers when comparing markets and planning future activities. This study uses the electric-car definitions provided by Our World in Data (OWID), which include battery-electric vehicles (BEVs) and plug-in hybrid electric vehicles (PHEVs). [1]
 Two analytical approaches were selected to investigate different aspects of EV market development. K-means clustering was applied to identify countries with similar adoption profiles, while multiple linear regression was employed to predict the following year's EV sales share. The clustering analysis focuses on describing market groups, whereas the regression analysis evaluates predictive performance using later observations. These approaches address distinct analytical objectives using the same merged dataset.
 The analysis was conducted using the supplied EV sales-share and stock-share datasets. Data preparation and exploratory analysis were carried out before model development to examine the structure, coverage and quality of the observations. The findings are presented together with their evaluation measures, business implications and limitations. All numerical results were generated from the supplied CSV files on 4 December 2026.
+
 
 1.1 Objectives and scope
 This study aims to identify country groups with similar EV sales and stock shares, develop a regression model for next-year EV sales share, and assess its predictive accuracy against a persistence baseline. The resulting insights can support an initial assessment of market adoption and short-term planning needs.
 The scope of this study is limited to adoption percentages. Absolute vehicle demand, revenue, profitability and emission reductions are not modelled. Charging infrastructure, prices, subsidies and economic conditions are also excluded because they are not included in the two selected datasets. As a result, the findings provide an initial basis for market assessment, while further commercial information is required before investment decisions are made.
 
+
 2.0 Analytical Problem 1: Country EV Market Segmentation
 K-means clustering was selected to group countries according to their EV sales share and stock share within the same year. The analysis focuses on identifying differences in adoption profiles that can support further market investigation.
+
 
 2.1 Goal and Analytical Objectives
 EV adoption can differ between countries in terms of both current sales and the vehicles already in use. A country may record a high share of electric cars among new sales while maintaining a relatively low electric share in its existing fleet. Considering both indicators provides a more complete description of adoption than either measure alone. This study therefore aims to identify country groups based on their combined sales and stock profiles.
 The segmentation dataset was restricted to one observation per country from the latest year containing at least ten complete country records. This ensures that all countries are compared within the same period and prevents countries with longer historical coverage from receiving greater weight. Several cluster counts were evaluated, and the selected solution was interpreted using the average adoption shares and country membership of each group.
 
+
 2.2 Dataset selection and understanding
-Two datasets were obtained from OWID for this analysis. electric-car-sales-share.csv contains 817 rows, while share-car-stocks-electric.csv contains 672 rows. Each file contains four variables: entity name, country code, year and the relevant adoption share. The downloaded metadata records coverage from 2010 to 2025 and a download date of 4 December 2026. Both datasets include country observations and regional aggregates and were processed by OWID using International Energy Agency (IEA) data. [Footnote]
+Two datasets were obtained from OWID for this analysis. electric-car-sales-share.csv contains 817 rows, while share-car-stocks-electric.csv contains 672 rows. Each file contains four variables: entity name, country code, year and the relevant adoption share. The downloaded metadata records coverage from 2010 to 2025 and a download date of 4 December 2026. Both datasets include country observations and regional aggregates and were processed by OWID using International Energy Agency (IEA) data. [2]
 Data preparation involved excluding World, Europe, European Union (27) and Rest of World to ensure that the observation unit remained at country level. The two datasets were then combined using country code and year through a full outer join. This approach preserves unmatched observations and makes differences in source coverage visible. Table 2.2.1 summarises the preparation results. The latest year with complete values for both indicators is 2025, containing 45 countries.
 
+
 Table 2.2.1: Data preparation and coverage summary
-Measure	Result
-Raw sales-share rows	817
-Raw stock-share rows	672
-Aggregate source rows excluded	121
-Merged country-year rows	769
-Countries / year range	60 / 2010–2025
-Complete / incomplete merged rows	599 / 170
-Complete countries in 2025	45
+Measure
+	Result
+	Raw sales-share rows
+	817
+	Raw stock-share rows
+	672
+	Aggregate source rows excluded
+	121
+	Merged country-year rows
+	769
+	Countries / year range
+	60 / 2010–2025
+	Complete / incomplete merged rows
+	599 / 170
+	Complete countries in 2025
+	45
+
 
 The merged dataset contains five variables, as shown in Table 2.2.2. Country code and year are used to identify observations, while sales share and stock share are the numerical features used for clustering. Both indicators are expressed as percentages on a 0–100 scale. Differences between these values are interpreted in percentage points; for example, an increase from 10% to 12% represents two percentage points.
 
+
 Table 2.2.2: Variables in the merged country-year dataset
-Variable	Type / unit	Use
-country	Character	Country display name
-iso3	Character	Country matching key
-year	Integer year	Time and matching key
-ev_sales_share_pct	Numeric, %	New-car adoption; predictor
-ev_stock_share_pct	Numeric, %	Installed-fleet adoption; predictor
+Variable
+	Type / unit
+	Use
+	country
+	Character
+	Country display name
+	iso3
+	Character
+	Country matching key
+	year
+	Integer year
+	Time and matching key
+	ev_sales_share_pct
+	Numeric, %
+	New-car adoption; predictor
+	ev_stock_share_pct
+	Numeric, %
+	Installed-fleet adoption; predictor
+
 
 An inconsistency was identified in the source metadata. The chart-level citation refers to Global EV Outlook 2026, while the column-level citation refers to the 2025 edition. The OWID article identifies the 2026 release. Both original metadata files were retained so that the discrepancy remains documented. The exact underlying edition should be confirmed before the final references are submitted.
+
 
 2.3 Exploratory data analysis
 Descriptive statistics were calculated to examine the distribution and spread of the adoption indicators. As shown in Table 2.3.1, both variables have means above their medians, indicating that higher-adoption observations raise the pooled averages. These statistics describe the available country-year records rather than a population-weighted global adoption rate, as each observed row contributes equally to the calculation.
 
+
 Table 2.3.1: Descriptive statistics of the observed adoption shares
-Measure	Sales share (%)	Stock share (%)
-Observed values	757	611
-Minimum	0.00013	0.000021
-Median	1.50	0.17
-Mean	8.01	1.61
-Maximum	97.00	36.00
-Standard deviation	14.85	4.03
+Measure
+	Sales share (%)
+	Stock share (%)
+	Observed values
+	757
+	611
+	Minimum
+	0.00013
+	0.000021
+	Median
+	1.50
+	0.17
+	Mean
+	8.01
+	1.61
+	Maximum
+	97.00
+	36.00
+	Standard deviation
+	14.85
+	4.03
+
 
 Several visualisations were generated to obtain a deeper understanding of the data. Histograms were used to examine the distributions of sales share and stock share, while scatter and coverage plots were used to assess their relationship and the number of complete countries over time. Figure 2.3.1 shows that low-adoption observations are common in the historical sample. Country coverage also varies across years, resulting in an unbalanced dataset.
 Figure 2.3.1: Distributions of EV adoption shares and complete country coverage by year
-[Figure: see formatted Google Doc/PDF]
+
+
 High-adoption observations were retained during preprocessing because these values can represent genuine differences in market development. Removing them solely because they differ from the majority could exclude the countries that the segmentation is intended to distinguish. Their influence is considered when interpreting the selected-year country profiles in Figure 2.7.2.
+
 
 2.4 Data preprocessing
 The data preparation process started with loading both CSV files into R and checking their original structure. Column names were then converted into a common format to support merging and subsequent analysis. Validation checks were applied to identify duplicate country-year keys, invalid identifiers, non-integer years and adoption shares outside the 0–100 range. Country labels were also compared for records sharing the same code and year to prevent inconsistent matching.
 After merging, 12 sales-share values and 158 stock-share values were unavailable. These values were retained as NA because missing observations do not establish zero adoption. Rows without both indicators were excluded when a complete profile was required, leaving 599 complete country-year observations. Table 2.4.1 presents the preprocessing decisions and their justifications.
 
+
 Table 2.4.1: Data preprocessing decisions and justification
-Decision	Justification
-Exclude four aggregate labels	Keep the observation unit at country level.
-Full outer join on country code and year	Expose unavailable source coverage rather than discard unmatched rows silently.
-Retain unavailable shares as NA	Missing reports do not establish zero adoption.
-Use complete rows for each analysis	Both features are needed; prediction also needs next-year sales.
-Retain high-adoption observations	High values can represent genuine market leaders.
-Standardise clustering features	Give both indicators unit variance in distance calculations.
+Decision
+	Justification
+	Exclude four aggregate labels
+	Keep the observation unit at country level.
+	Full outer join on country code and year
+	Expose unavailable source coverage rather than discard unmatched rows silently.
+	Retain unavailable shares as NA
+	Missing reports do not establish zero adoption.
+	Use complete rows for each analysis
+	Both features are needed; prediction also needs next-year sales.
+	Retain high-adoption observations
+	High values can represent genuine market leaders.
+	Standardise clustering features
+	Give both indicators unit variance in distance calculations.
+
 
 The two clustering variables were standardised using z = (x − mean(x))/sd(x) within the 2025 sample. This transformation gives each indicator unit variance and reduces the influence of their different observed spreads on Euclidean distance. Missing-value imputation and automatic outlier removal were not applied. A supervised training and testing split was also unnecessary because the purpose of this analysis is to describe the selected cross-section rather than predict a known label.
 
+
 2.5 Analytical method and justification
-K-means clustering was employed to divide country observations into groups with similar numerical adoption profiles. The method assigns observations to cluster centres and seeks to minimise the total within-cluster sum of squared Euclidean distances. In this study, the objective is calculated as the sum of the squared distances between each standardised country profile and its assigned centroid. The analysis was implemented using stats::kmeans. [Footnote]
+K-means clustering was employed to divide country observations into groups with similar numerical adoption profiles. The method assigns observations to cluster centres and seeks to minimise the total within-cluster sum of squared Euclidean distances. In this study, the objective is calculated as the sum of the squared distances between each standardised country profile and its assigned centroid. The analysis was implemented using stats::kmeans. [3]
 The method was selected because both adoption indicators are numerical and no predefined market labels are available. K-means produces cluster assignments and mean profiles that can be interpreted in relation to the analytical objective. However, the solution depends on feature scaling, initialisation, extreme observations and the number of clusters. The resulting groups should therefore be treated as a descriptive partition rather than evidence that fixed market categories exist.
 A controlled comparison was conducted for k values from 2 to 6. The random seed was fixed at 351, with nstart = 50 and iter.max = 100 to reduce sensitivity to initialisation and allow convergence. Candidate solutions were evaluated using within-cluster SSE and mean silhouette. The highest mean silhouette was used as the selection rule, with the smaller k preferred in the event of a tie. The resulting profiles were then examined for interpretation.
 Silhouette measures were calculated to assess how closely each country matched its assigned group relative to other groups. For each observation, a represents the mean distance to other members of its cluster, while b represents the smallest mean distance to another cluster. The silhouette is calculated as s = (b − a)/max(a,b). Values closer to one indicate stronger separation, whereas values near zero indicate a boundary between groups. Singleton observations are assigned zero.
 
+
 2.6 R Implementation and Output Files
-The R implementation was organised into separate scripts for data preparation, exploration and segmentation. R/data.R prepares and validates the merged dataset, R/eda.R generates exploratory outputs, and R/segmentation.R performs the clustering analysis. scripts/run.R coordinates these stages by sourcing the functions and passing the prepared data to the relevant modules. The modules define their functions without automatically executing the analysis.
+The R implementation was organised into two independent scripts: scripts/problem1_segmentation.R and scripts/problem2_prediction.R. Each script contains top-level statements for reading, validating and exploring the data before its analytical method is applied. No custom or anonymous functions are defined. In RStudio, the input and output paths are edited at the top, and the analysis can be executed in order using Ctrl+Enter or run in full using Source.
 Within the segmentation procedure, complete.cases() selects usable observations and table() identifies the eligible year. scale() standardises the features before kmeans() fits the candidate solutions. After cluster selection, aggregate() calculates mean sales and stock shares in their original units. The country assignments, profiles and evaluation results are exported using write.csv() for interpretation and reproduction.
 Cluster numbers were reordered according to increasing mean sales share to improve the readability of the output. This adjustment changes the labels but preserves the country memberships. Additional runs were carried out using seeds 1, 42 and 351 to assess whether country pairs remained in the same group under different random initialisations.
+
 
 2.7 Evaluation of results
 The candidate results are presented in Table 2.7.1. The two-cluster solution achieved the highest mean silhouette of 0.6795 and was selected according to the specified rule. SSE decreased as additional clusters were introduced, reflecting a closer fit to the observations. However, this expected decrease does not by itself demonstrate that a larger number of groups provides a better segmentation.
 
+
 Table 2.7.1: Comparison of candidate cluster counts
-k	Within-cluster SSE	Mean silhouette
-2 (selected)	27.9864	0.6795
-3	13.0711	0.6312
-4	7.2234	0.6295
-5	4.1647	0.6404
-6	2.7411	0.4924
+k
+	Within-cluster SSE
+	Mean silhouette
+	2 (selected)
+	27.9864
+	0.6795
+	3
+	13.0711
+	0.6312
+	4
+	7.2234
+	0.6295
+	5
+	4.1647
+	0.6404
+	6
+	2.7411
+	0.4924
+
 
 Figure 2.7.1 presents the SSE and silhouette results across the candidate values of k. Although the five-cluster solution also achieved a relatively high silhouette, the two-cluster solution provided the highest score. The additional seed runs produced the same SSE of 27.9864 and pairwise membership agreement of 1.00. These findings support the repeatability of the selected partition for the tested initialisations, while stability across other years remains untested.
 Figure 2.7.1: Within-cluster SSE and mean silhouette for candidate k values
-[Figure: see formatted Google Doc/PDF]
+
+
 Figure 2.7.2: Country EV market groups in 2025, shown in original percentage units
-[Figure: see formatted Google Doc/PDF]
+
+
 The final cluster profiles are summarised in Table 2.7.2 and displayed in Figure 2.7.2. Cluster 2 contains Belgium, China, Denmark, Finland, Iceland, the Netherlands, Norway and Sweden, whereas Malaysia is included in Cluster 1. The country positions show how the groups differ when expressed in the original adoption percentages.
 
+
 Table 2.7.2: Country cluster profiles for 2025
-Cluster	Countries	Mean sales (%)	Mean stock (%)
-1: lower adoption	37	16.59	3.13
-2: higher adoption	8	62.88	19.00
+Cluster
+	Countries
+	Mean sales (%)
+	Mean stock (%)
+	1: lower adoption
+	37
+	16.59
+	3.13
+	2: higher adoption
+	8
+	62.88
+	19.00
+
 
 The selected solution separates the sample into broad lower- and higher-adoption profiles. Cluster 1 contains 37 countries with mean sales share of 16.59% and mean stock share of 3.13%. Cluster 2 contains eight countries with corresponding means of 62.88% and 19.00%. The larger first group covers a wide range of markets, indicating that further information would be needed to distinguish more specific commercial characteristics.
+
 
 2.8 Interpretation and recommendations
 The higher-adoption group provides a basis for investigating EV servicing, replacement demand and related support products. The lower-adoption group provides a starting point for examining barriers to adoption and opportunities for market development. These interpretations identify areas for further investigation; demand for particular products or services was not directly measured in the two selected indicators.
 For business planning, the segmentation should be considered together with total vehicle-market size, prices, competition, regulation and local infrastructure. Countries with similar adoption shares can still differ substantially in their commercial scale. In addition, the broad membership of Cluster 1 suggests that its countries should be examined individually before a common market strategy is proposed.
 Further analysis could assess how country memberships change across years and compare the results under alternative scaling or transformation choices. Additional indicators, such as charging availability and affordability, could also provide a wider description of market conditions if suitable data is available. Any extension should be evaluated according to whether it improves the interpretation of the country groups.
 
+
 3.0 Analytical Problem 2: Next-Year EV Adoption Prediction
 Multiple linear regression was selected to estimate the following year's EV sales share using current sales and stock shares. Its predictive performance was compared with a persistence baseline that assumes the sales share remains unchanged.
+
 
 3.1 Goal and Analytical Objectives
 Short-term adoption estimates can support businesses when planning market activity. However, recent growth may not continue at the same rate, particularly when market conditions change. A predictive model should therefore be evaluated using later observations and compared with a simple alternative. This study uses persistence as the baseline because it retains the current sales share without requiring model estimation.
 This analysis aims to develop a multiple linear regression model for next-year EV sales share and assess whether it improves on persistence. The evaluation focuses on country-level predictions and errors expressed in percentage points. The target is an adoption share rather than a vehicle count, so further information on total car sales would be required to estimate the number of EVs sold.
 
+
 3.2 Dataset and target construction
 The merged country-year dataset was transformed into predictor-target pairs. For each country, sales share and stock share in year t were matched with sales share in exactly year t+1. This matching was implemented by advancing the predictor year by one and joining the records using country code and target year. As a result, observations separated by a missing year were not treated as consecutive-year pairs.
 Rows with missing predictors or targets were excluded, resulting in 552 usable pairs. The dataset was then divided chronologically into training, validation and test sets, as shown in Table 3.2.1. The initial model was estimated using the training set and assessed on the validation year. Training and validation records were subsequently combined for refitting before the final 2025 evaluation.
 
+
 Table 3.2.1: Chronological training, validation and test allocation
-Split	Target years	Pairs	Countries
-Training	2011–2023	462	44
-Validation	2024	45	45
-Test	2025	45	45
+Split
+	Target years
+	Pairs
+	Countries
+	Training
+	2011–2023
+	462
+	44
+	Validation
+	2024
+	45
+	45
+	Test
+	2025
+	45
+	45
+
 
 During the coverage assessment, Uzbekistan was found in the validation set but not in the initial training country set. Predictions could still be calculated because the model uses shared numerical coefficients rather than country-specific factors. The 2025 test countries had earlier pairs available by the refitting stage. Consequently, the results should not be interpreted as a separate assessment of performance in entirely unseen national markets.
+
 
 3.3 EDA and preprocessing
 The initial training data showed a correlation of 0.9416 between sales share and stock share. This indicates substantial overlap between the two adoption measures and suggests that their individual regression coefficients may be sensitive to multicollinearity. Both variables were retained in the specified first-draft model, while interpretation was restricted to predictive relationships.
 The data was split by target year to preserve the order of the forecasting task. Training observations preceded the validation year, and the test year followed both. This approach ensures that model coefficients are estimated from earlier outcomes when predicting later outcomes. A random split could mix observations from later and earlier years for the same country and would not reflect this intended use.
 The regression inputs were retained in their original percentage units because standardisation was not required for ordinary least-squares estimation. Incomplete pairs were removed before fitting so that the exclusions remained explicit. Predictions were also retained without clipping, and values outside the 0–100 range were flagged for inspection.
 
+
 3.4 Analytical method and justification
-Multiple linear regression was employed to estimate the relationship between current adoption indicators and next-year sales share. The model is S(c,t+1) = beta0 + beta1 S(c,t) + beta2 F(c,t) + error, where S represents sales share and F represents stock share for country c. Ordinary least squares was used to estimate the coefficients by minimising squared training residuals. The method was selected because the response is continuous and the two numerical predictors can be examined within a simple equation. [Footnote]
+Multiple linear regression was employed to estimate the relationship between current adoption indicators and next-year sales share. The model is S(c,t+1) = beta0 + beta1 S(c,t) + beta2 F(c,t) + error, where S represents sales share and F represents stock share for country c. Ordinary least squares was used to estimate the coefficients by minimising squared training residuals. The method was selected because the response is continuous and the two numerical predictors can be examined within a simple equation. [4]
 The two-predictor specification was fixed before the final holdout was evaluated. An initial model was fitted using target years 2011–2023 and assessed on 2024 observations. The model was then refitted using records with targets through 2024 before predicting 2025. At each stage, performance was compared with persistence, where the current sales share is used directly as the following year's prediction.
 Relevant model requirements include a suitable conditional mean specification, no perfect predictor collinearity and sufficient stability in the relationship over the prediction period. Repeated observations from the same countries, unequal residual variance and changes in market conditions can weaken these assumptions. For this reason, the evaluation emphasises predictive errors and diagnostic plots rather than using coefficient p-values to support causal conclusions.
 
+
 3.5 R Implementation and Fitted Equation
-The prediction process was implemented in R/prediction.R through separate functions for pair construction, error calculation and model evaluation. lm(..., singular.ok = FALSE) estimates the regression coefficients and rejects a rank-deficient design. predict() generates validation and test estimates, while error_metrics() calculates RMSE and MAE for both the regression and persistence methods.
+The prediction process was implemented as consecutive statements and plain loops in scripts/problem2_prediction.R. The script creates exact next-year pairs, separates target years chronologically, fits the models with lm(..., singular.ok = FALSE), and calculates predictions using predict(). RMSE and MAE are calculated directly for the regression and persistence estimates.
 The predictor-target pairs, split information, coefficients and country predictions were exported for review. The final fitted equation is: predicted next-year sales share = 1.0582 + 1.2687 × current sales share − 0.8960 × current stock share. An out_of_bounds field identifies estimates outside the valid percentage range, while sessionInfo.txt records the R environment used for execution.
 The stock-share coefficient is negative after current sales share is included in the equation. Given the strong correlation between the predictors, this estimate describes a conditional relationship within the fitted sample. It does not establish that expanding the installed EV fleet reduces future adoption. The coefficients should therefore be interpreted as components of the prediction equation.
+
 
 3.6 Evaluation measures
 Model performance was assessed using RMSE and MAE, both expressed in percentage points. RMSE = sqrt(mean((actual − prediction)^2)) places greater weight on large errors, while MAE = mean(abs(actual − prediction)) summarises the mean absolute difference between predicted and observed shares. Both methods were evaluated on identical rows to ensure that differences in performance were not caused by different samples.
 R-squared was used to describe the variation explained within the estimation sample. Predictive performance was assessed separately using the chronological validation and test sets. Residual-versus-fitted, normal Q-Q, scale-location and leverage plots were also examined to identify systematic patterns, unequal error variance and influential observations.
 
+
 3.7 Results and reliability
 The validation results are presented in Table 3.7.1. For 2024, regression produced higher RMSE and MAE than persistence, indicating weaker predictive performance on the validation set. This finding shows that including both adoption indicators did not provide an improvement over the no-change baseline in that year.
 
+
 Table 3.7.1: Validation and test prediction errors
-Year / split	Method	RMSE (pp)	MAE (pp)
-2024 validation	Regression	8.3865	5.1234
-2024 validation	Persistence	6.8830	4.2613
-2025 test	Regression	6.7354	4.4333
-2025 test	Persistence	7.2946	5.5653
+Year / split
+	Method
+	RMSE (pp)
+	MAE (pp)
+	2024 validation
+	Regression
+	8.3865
+	5.1234
+	2024 validation
+	Persistence
+	6.8830
+	4.2613
+	2025 test
+	Regression
+	6.7354
+	4.4333
+	2025 test
+	Persistence
+	7.2946
+	5.5653
+
 
 The refitted regression model was subsequently evaluated on the 2025 test set. RMSE decreased from 7.2946 for persistence to 6.7354 percentage points for regression, representing an improvement of approximately 7.67%. MAE also decreased from 5.5653 to 4.4333 percentage points. These results indicate an improvement for the final 45-country holdout, although the weaker validation result limits a broader claim of consistent superiority.
 The final estimation sample achieved an R-squared of approximately 0.9370, compared with 0.9521 for the initial training model. This indicates that the fitted model explains a substantial proportion of the observed variation in its estimation data. However, the country-level holdout errors remain important, so a high fitted R-squared alone does not establish forecasting reliability. None of the 45 final predictions fell outside the 0–100 range.
 Examples of large test errors are shown in Table 3.7.2. These differences indicate that current sales share and stock share do not fully capture changes in the following year's adoption. Further country-level information would be required to investigate the reasons for these errors.
 
+
 Table 3.7.2: Examples of large prediction errors in 2025
-Country	Actual (%)	Predicted (%)	Actual − predicted (pp)
-Iceland	62.00	38.59	23.41
-Vietnam	40.00	21.22	18.78
-Jordan	12.00	26.89	−14.89
+Country
+	Actual (%)
+	Predicted (%)
+	Actual − predicted (pp)
+	Iceland
+	62.00
+	38.59
+	23.41
+	Vietnam
+	40.00
+	21.22
+	18.78
+	Jordan
+	12.00
+	26.89
+	−14.89
+
 
 Figure 3.7.1: Actual and predicted EV sales shares for the 2025 test countries
-[Figure: see formatted Google Doc/PDF]
+
+
 Figure 3.7.2: Residual diagnostics for the regression fitted through target year 2024
-[Figure: see formatted Google Doc/PDF]
+
+
 The residual diagnostics in Figure 3.7.2 show increasing residual spread, substantial departures in the Q-Q tails and influential observations. These patterns suggest that constant-variance and normal-error assumptions provide an inadequate description of the residuals. Repeated country observations also raise concerns about independence. The draft therefore does not present calibrated prediction intervals or treat conventional coefficient tests as sufficient evidence of model reliability.
+
 
 3.8 Interpretation and recommendations
 The regression model provides an interpretable starting point for short-term adoption estimation. However, its performance relative to persistence differs between validation and testing. The baseline should therefore remain part of the evaluation when the model is considered for planning. Markets with abrupt changes or adoption near saturation require additional country-specific assessment.
 Predicted sales shares can support scenario development when accompanied by an explanation of the observed errors and model limitations. They should be combined with total passenger-car sales estimates before being translated into inventory quantities. Large country-level errors should also be investigated using relevant external evidence rather than attributed to specific policies or consumer behaviour from these indicators alone.
 Further evaluation could use rolling-origin validation across several years to assess whether the improvement over persistence is repeated. Alternative specifications could examine fewer correlated predictors, a bounded response transformation or additional verified market indicators. Such comparisons require a new validation protocol, as repeatedly using the 2025 results to select changes would compromise its role as a final holdout.
 
+
 4.0 Discussion
 The two analyses provide complementary views of EV market development. Clustering describes the adoption profiles observed in 2025, while regression evaluates the ability of earlier adoption indicators to predict a later sales share. Although both methods use the same prepared data, their objectives, observation units and evaluation procedures differ. Cluster membership was not used as a regression input.
+
 
 4.1 Main findings and business implications
 The segmentation results identify eight countries with higher adoption shares and a broader group of 37 countries with lower average shares. These profiles can support an initial comparison of market development. However, the use of percentages omits the absolute size of each vehicle market, and the groups do not directly represent profitability or customer demand.
 The regression results show an improvement over persistence in the final test year but weaker performance in validation. This mixed outcome indicates that the additional model structure does not guarantee a more accurate forecast in every period. Maintaining the simple baseline provides a useful reference when judging whether further modelling adds practical value.
+
 
 4.2 Limitations and improvements
 Several data limitations should be considered when interpreting the findings. Country coverage is incomplete and varies across time, while the selected features describe only two related aspects of adoption. Complete-case analysis may underrepresent countries with less available data. The clustering also uses a single year, so further assessment is needed to determine how memberships change over time.
 The regression combines countries with different market conditions under a shared equation and uses strongly correlated predictors. Residual diagnostics indicate that simple error assumptions are questionable, while the final test covers only one year. In addition, the historical values reflect the downloaded data release rather than the exact information available at each earlier forecast date. The evaluation is therefore retrospective and does not fully reproduce a live forecasting process.
 The source-edition discrepancy should be resolved against the OWID and IEA indicator documentation before final submission. Future extensions should add variables only where their definitions, units and coverage support the research question. The present analyses concern EV adoption and should not be interpreted as explanations of national emission changes.
 
+
 4.3 Reproducibility and analytical decisions
 The analysis was implemented using R 4.6.1 and bundled packages. The main script accepts either the raw-data directory or a merged CSV together with a new output directory. Prepared data, summaries, figures and model results are saved during execution. Existing nonempty output directories are rejected to protect earlier results.
-Implementation checks were carried out for duplicate keys, missing columns, invalid percentages, one-year pairing, error calculations, chronological boundaries and clustering repeatability. Both the raw-source and merged-input runs completed and produced identical model output files. These checks support reproducibility of the implementation, while the statistical limitations remain relevant to its interpretation.
+Implementation checks cover source columns, duplicate keys, identifiers, year values, percentage ranges, cluster assignment counts, exact-year pairing and chronological boundaries. Both linear scripts completed successfully, and their exported CSV results matched the preceding implementation. These checks support implementation consistency, while the statistical limitations remain relevant to interpretation.
 The reported outputs are stored in outputs/draft-01, and the original source files and metadata were preserved. Locale warnings occurred at R startup on the execution machine but did not prevent the analysis or checks from completing. The group should reproduce the results and confirm consistency between the final report and submitted code.
+
 
 5.0 AI Usage Declaration and Critical Evaluation
 ChatGPT/Codex was used to assist with analytical question formulation, repository organisation, the initial R implementation, implementation checks, interpretation and report drafting. This declaration records the assistance provided. Independent evaluation of the significant AI suggestions by the group remains pending and must be documented before submission.
+
 
 5.1 Problem 1: suggestion requiring student evaluation
 For the segmentation problem, AI suggested applying k-means to standardised sales and stock shares and comparing several cluster counts. The implementation evaluates SSE and silhouette and examines sensitivity to selected random seeds. The resulting partition is repeatable for these initialisations, although this evidence alone does not establish that it provides the most useful business grouping.
 The group still needs to reproduce the standardisation, compare the selected k with an alternative solution and assess whether the broad first group supports the intended interpretation. The review should record the responsible student, date, evidence and decision to accept, modify or reject the suggestion. These activities remain proposed independent checks.
 
+
 5.2 Problem 2: suggestion requiring student evaluation
 For the prediction problem, AI suggested using current sales and stock shares to estimate next-year sales share, with chronological evaluation and a persistence comparison. Implementation checks confirm the one-year alignment and error arithmetic. The results show weaker validation performance and improved final-year performance relative to persistence, together with diagnostic evidence of model limitations.
 The group still needs to trace selected country-year pairs, manually verify an error calculation, review the temporal split and explain the stock-share coefficient. The evidence and final decision should be recorded as part of the independent evaluation. The present draft does not claim that these student checks have been completed.
 
+
 5.3 Modifications, accountability and final review
 The implementation retains missing shares as unavailable values, reports both favourable and unfavourable baseline comparisons, and preserves raw predictions for inspection. It also records the source-edition discrepancy. During their review, students should identify which decisions they independently verified and explain any modifications made to the AI-assisted output.
 Before submission, the group should complete the AI declaration, verify the references and ensure that all reported findings are consistent with the submitted scripts. Each member should understand the analytical methods, important R functions and limitations of both solutions and be prepared to explain them during the oral defence.
+
 
 6.0 References
 [1] Hannah Ritchie, “Tracking global data on electric vehicles,” Our World in Data, first published 2024, updated June 2026. Accessed 4 December 2026. https://ourworldindata.org/electric-car-sales
@@ -245,14 +415,26 @@ Before submission, the group should complete the AI declaration, verify the refe
 [5] R Core Team, “lm: Fitting Linear Models,” R statistics documentation. https://stat.ethz.ch/R-manual/R-devel/library/stats/html/lm.html
 [6] International Energy Agency, “Global EV Data Explorer,” 2026 release. https://www.iea.org/data-and-statistics/data-tools/global-ev-data-explorer. Confirm exact underlying edition against the local OWID metadata before final submission.
 
+
 7.0 Appendices
 The appendices provide the reproducibility record and proposed review allocation. They do not replace explanations in the main report.
 
+
 7.1 Appendix A: code and outputs
-Run from the Code repository root. On this machine the command is: & 'C:\Program Files\R\R-4.6.1\bin\Rscript.exe' scripts/run.R data outputs/draft-01. If this directory already exists, choose a fresh output path. On machines with Rscript on PATH, use: Rscript scripts/run.R data outputs/new-run.
-The check command is: Rscript checks/smoke.R, with the same executable-path fallback where needed. The current smoke checks expect outputs/draft-01. R/data.R handles data; R/eda.R handles exploration; R/segmentation.R handles clustering; R/prediction.R handles forecasting; scripts/run.R coordinates execution.
+Run from the Code repository root. The commands are Rscript scripts/problem1_segmentation.R data outputs/problem1-01 and Rscript scripts/problem2_prediction.R data outputs/problem2-01. On this machine, replace Rscript with & 'C:\Program Files\R\R-4.6.1\bin\Rscript.exe'. Choose a fresh output directory for each run. Each script reads the two original CSVs independently.
+Validation and lightweight assertions are included directly in both scripts. There is no separate check command or function-loading stage. Source runs the entire selected script, while Ctrl+Enter executes its statements from top to bottom. Intermediate data frames, model objects and results remain available in the RStudio environment for inspection.
 Key artifacts are accepted_data.csv, coverage.csv, descriptive_statistics.csv, year_coverage.csv, clusters.csv, cluster_profiles.csv, cluster_selection.csv, cluster_stability.csv, prediction_pairs.csv, prediction_splits.csv, coefficients.csv, predictions.csv, metrics.csv, model_summary.txt and sessionInfo.txt. Five report figures correspond to eda.png, cluster_selection.png, clusters.png, prediction.png and residual_diagnostics.png.
+
 
 7.2 Appendix B: review and submission checklist
 Review allocation, to be confirmed by the four students: integration and report consistency; source audit and preprocessing; clustering and interpretation; prediction and evaluation. These are proposed responsibilities, not a record of completed individual contributions.
 Final checks: resolve the citation-edition discrepancy; verify every result against code; complete two independent AI evaluations; confirm permissions for dataset redistribution; finalize references; check report pagination and table of contents after all edits; prepare source files, data/access instructions and oral-defence explanations. The brief recommends 12–20 pages excluding appendices. Final pagination must be checked after the group completes its review.
+
+
+
+
+________________
+[1] Hannah Ritchie, “Tracking global data on electric vehicles,” Our World in Data, updated June 2026, accessed December 4, 2026, https://ourworldindata.org/electric-car-sales.
+[2] Our World in Data, “Share of new cars sold that are electric” and “Share of cars currently in use that are electric,” IEA-derived CSV/JSON exports downloaded December 4, 2026, https://ourworldindata.org/grapher/electric-car-sales-share and https://ourworldindata.org/grapher/share-car-stocks-electric. Local metadata contains an unresolved release-edition discrepancy.
+[3] R Core Team, “kmeans: K-Means Clustering,” R statistics documentation, https://stat.ethz.ch/R-manual/R-devel/library/stats/html/kmeans.html.
+[4] R Core Team, “lm: Fitting Linear Models,” R statistics documentation, https://stat.ethz.ch/R-manual/R-devel/library/stats/html/lm.html.

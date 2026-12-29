@@ -4,7 +4,7 @@ Updated 2026-12-05 (Asia/Singapore).
 
 ## Current state
 
-Complete first code draft implemented at the user's request, entirely in base R. R/data.R, R/eda.R, R/segmentation.R and R/prediction.R are coordinated by scripts/run.R. Source CSVs/JSON remain unchanged. README contains real commands. No commits or pushes made in this turn.
+Complete first code draft implemented at the user's request, entirely in base R. The entire implementation and its checks are now contained in scripts/run.R. Source CSVs/JSON remain unchanged. README contains real commands. No commits or pushes made in this turn.
 
 ## Measured results
 
@@ -24,7 +24,7 @@ Numbered headings, table of contents omitted at user request, five figures, refe
 - Raw-source full journey succeeds: Rscript scripts/run.R data outputs/draft-01.
 - Canonical-input full journey succeeds: Rscript scripts/run.R outputs/draft-01/accepted_data.csv outputs/verified-01.
 - Model output files match exactly across both runs.
-- Rscript checks/smoke.R passes duplicate key, schema, range, missing-year gap, metric arithmetic, temporal boundaries and fixed-seed checks.
+- Rscript scripts/run.R --check passes duplicate key, schema, range, missing-year gap, metric arithmetic, temporal boundaries and fixed-seed checks.
 - Missing-argument and occupied-output CLI calls fail with exit status 1 and explanatory errors.
 - git diff --check passes. Report readback verifies native headings, cover preservation, figures and footnotes. Export/render checks confirm 17 nonempty pages, corrected cover year and no figure placeholders.
 - Locale startup warnings persist but did not prevent execution.
@@ -48,3 +48,35 @@ Refreshed report/draft.txt and report/draft.pdf. The final PDF has 18 nonempty p
 ## Repository publication (2026-12-05)
 
 The user requested committing and pushing the complete draft. Prepared the R modules, runner, checks, source CSV/JSON files, collaboration documentation and report backups for main. Generated analysis/review outputs and worker clones remain ignored. The remote had no additional commits when fetched. Previously recorded code and report checks remain applicable; no analytical code changed during publication.
+
+## Standalone-script consolidation
+
+At the user's request, consolidated all four analysis modules, the runner and smoke checks into scripts/run.R. Removed the five superseded R files. The only R file now contains six labelled sections and requires no source() dependencies. Run Rscript scripts/run.R data outputs/new-run for the complete analysis or Rscript scripts/run.R --check for self-contained checks. Sourcing defines functions; RStudio users can call main(c("data", "outputs/new-run")). All four owners now coordinate edits by section within this file.
+
+Verification: the complete single-script journey passed; all 14 output CSV files are byte-identical to the previous draft. Built-in validation/metric/split/reproducibility checks pass without a previous output folder. Sourcing is side-effect-free, and occupied-output and missing-argument commands exit with status 1. Updated README, agent instructions, contracts, task ownership, Google Doc and local report copies. The PDF remains 18 pages. R locale startup warnings remain. These changes are local and uncommitted.
+
+## RStudio Ctrl+Enter and comments
+
+Added plain-language comments explaining data decisions, feature scaling, k comparison, chronological evaluation, baseline and saved outputs. Section 7 exposes input_path and output_dir for interactive use. Ctrl+Enter runs definitions first and starts the full analysis at the final block; Source loads functions for an explicit main() call. Interactive failures now return an error to the console rather than quit the R session.
+
+Verification: built-in checks pass. Executed the final block in an actual interactive R terminal; all 14 CSV outputs match the original results. Repeating the occupied-directory call raises an error without closing the session. An initial attempt using piped input was noninteractive and was replaced by this terminal check. The RStudio GUI itself was not operated. Changes remain uncommitted.
+
+## Two linear analytical scripts
+
+The user's latest instruction supersedes the single-script design. Replaced scripts/run.R with independent scripts/problem1_segmentation.R and scripts/problem2_prediction.R. Both use top-level statements, plain loops, built-in R operations and explanatory comments. There are no custom/anonymous functions, source dependencies, main wrapper or --check mode. Source executes the full analysis, and Ctrl+Enter steps through the analysis in order. Each script repeats preparation and EDA so it can run alone.
+
+Executed both scripts on the original sources in fresh folders. All resulting CSVs match the previous implementation exactly. Inline assertions cover assignments, temporal ordering and error calculations; source structure/keys/ranges remain validated. Entry points now accept a raw-data directory; the former canonical-CSV mode is retired. Existing outputs are protected from overwrite. Changes are local and uncommitted.
+
+Updated the Google Doc implementation sections and local report copies for the two linear scripts. The PDF remains 18 pages. The retired runner and named helper-function references were replaced in the affected paragraphs. No analytical results changed. No commit or push made.
+
+## Operator and comma spacing
+
+Applied consistent spacing to both linear scripts using the already installed styler tool. Neither analysis gained a runtime dependency. Verified identical parsed R expressions before/after formatting and zero infix_spaces_linter or commas_linter warnings. Recorded the spacing convention in AGENTS.md. No analysis rerun was necessary for this whitespace-only edit. Changes remain uncommitted.
+
+## Section spacing
+
+Added two blank lines before numbered sections, a blank line after each section title, and separation between the main preparation, modelling, plotting and export blocks in both scripts. Verified identical parsed R expressions before and after. No analysis rerun was needed for this whitespace-only change. Changes remain uncommitted.
+
+## Latest publication
+
+User requested committing and pushing the two linear scripts, removal of the former modules/runner, report updates, comments and spacing conventions. Reviewed the exact changed paths and fetched origin; no remote commits needed integration. Earlier execution, output-equivalence and parsed-code checks remain applicable because subsequent edits only changed whitespace. Staged whitespace check is required before commit.
