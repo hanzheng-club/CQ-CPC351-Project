@@ -18,13 +18,13 @@ Rscript scripts/problem1_segmentation.R data outputs/problem1-01
 Rscript scripts/problem2_prediction.R data outputs/problem2-01
 ```
 
-On this machine, replace Rscript with `& 'C:\Program Files\R\R-4.6.1\bin\Rscript.exe'`. With no arguments, each script uses its editable default paths. Input is the directory containing the two original OWID CSVs. Choose a new output folder for each run: existing nonempty folders are rejected to protect results. Invalid data stops execution; earlier output files may remain after a later failure.
+On Windows, if Rscript is not on PATH, replace `Rscript` with the full path to `Rscript.exe` (for example `& 'C:\Program Files\R\R-4.6.1\bin\Rscript.exe'` or a user-installed `Rscript.exe`). With no arguments, each script uses its editable default paths. Input is the directory containing the two original OWID CSVs. Choose a new output folder for each run: existing nonempty folders are rejected to protect results, and missing input paths stop execution before creating the output folder. Invalid data stops execution; earlier output files may remain after a later failure.
 
 ## Outputs and checks
 
-Both scripts save accepted_data.csv, coverage.csv, descriptive_statistics.csv, year_coverage.csv and eda.png. Problem 1 adds cluster assignments/profiles, selection scores, scaling, seed sensitivity and figures. Problem 2 adds predictor-target pairs, chronological splits, coefficients, predictions, metrics and diagnostic plots. Numerical shares use percent and prediction errors use percentage points.
+Both scripts save `accepted_data.csv`, `coverage.csv` and `year_coverage.csv` (full merged dataset coverage, 2010-2025), plus problem-specific `descriptive_statistics.csv` and `eda.png`. Problem 1 describes the selected-year clustering sample (45 countries in 2025) and saves `clusters.csv`, `cluster_profiles.csv`, `cluster_selection.csv`, `cluster_scaling.csv`, `cluster_stability.csv`, `cluster_diagnostics.txt`, `clusters.png`, `cluster_selection.png` and `sessionInfo.txt`. Problem 2 describes the 462 initial training pairs (current sales share, current stock share and next-year sales share) and saves `prediction_pairs.csv`, `prediction_splits.csv`, `coefficients.csv`, `predictions.csv`, `validation_predictions.csv`, `metrics.csv`, `model_summary.txt`, `prediction.png`, `residual_diagnostics.png` and `sessionInfo.txt`. Numerical shares use percent and prediction errors use percentage points.
 
-Lightweight assertions run within each script for the relevant key, assignment, chronology and error properties. The two linear implementations were executed and their CSV outputs matched the preceding implementation. Source definitions and limitations are in data/SOURCES.md; contracts and team review allocation are in docs/CONTRACTS.md and docs/TASKS.md.
+Lightweight inline `stopifnot()` assertions run within each script for key uniqueness, exact indicator headers, assignment and split completeness, seed reproducibility, chronology and all validation/test error calculations. Model CSV outputs retain backward-compatible schemas and identical numerical results for the selected clustering (`k = 2`) and chronological regression/baseline metrics. Source definitions and limitations are in `data/SOURCES.md`; contracts and team review allocation are in `docs/CONTRACTS.md` and `docs/TASKS.md`.
 
 ## Report
 
