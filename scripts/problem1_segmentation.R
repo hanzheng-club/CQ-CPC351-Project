@@ -58,11 +58,21 @@ write.csv(coverage, file.path(output_dir, "coverage.csv"), row.names = FALSE)
 print(coverage)
 
 
-# 2. Inspect distributions and coverage before interpreting the model.
+# 2. Select the latest year with enough matched countries for clustering.
+
+complete_data <- data[complete.cases(data), ]
+year_counts <- table(complete_data$year)
+eligible_years <- as.integer(names(year_counts[year_counts >= 10]))
+if (!length(eligible_years)) stop("Need ten complete countries in one year.")
+selected_year <- max(eligible_years)
+countries <- complete_data[complete_data$year == selected_year, ]
+
+
+# 3. Describe the same matched country rows used in the clustering.
 
 descriptive <- data.frame()
 for (v in variables) {
-  x <- data[[v]][!is.na(data[[v]])]
+  x <- countries[[v]]
   descriptive <- rbind(descriptive, data.frame(variable = v, n = length(x), min = min(x), q1 = unname(quantile(x, .25)), median = median(x), mean = mean(x), q3 = unname(quantile(x, .75)), max = max(x), sd = sd(x)))
 }
 
@@ -72,21 +82,15 @@ write.csv(counts, file.path(output_dir, "year_coverage.csv"), row.names = FALSE)
 
 png(file.path(output_dir, "eda.png"), 1200, 900)
 par(mfrow = c(2, 2))
-hist(data$ev_sales_share_pct, main = "EV sales share", xlab = "Percent of new cars", col = "lightblue")
-hist(data$ev_stock_share_pct, main = "EV stock share", xlab = "Percent of cars in use", col = "lightgreen")
-plot(data$ev_sales_share_pct, data$ev_stock_share_pct, xlab = "Sales share (%)", ylab = "Stock share (%)", main = "All country-year observations")
+hist(countries$ev_sales_share_pct, main = paste("EV sales share in", selected_year), xlab = "Percent of new cars", col = "lightblue")
+hist(countries$ev_stock_share_pct, main = paste("EV stock share in", selected_year), xlab = "Percent of cars in use", col = "lightgreen")
+plot(countries$ev_sales_share_pct, countries$ev_stock_share_pct, xlab = "Sales share (%)", ylab = "Stock share (%)", main = paste("Matched countries in", selected_year))
 plot(counts$year, counts$complete, type = "b", xlab = "Year", ylab = "Complete countries", main = "Coverage over time")
 dev.off()
 
 
-# 3. Compare countries in the same year, giving each country one observation.
+# 4. Compare countries in the selected year, giving each country one observation.
 
-complete_data <- data[complete.cases(data), ]
-year_counts <- table(complete_data$year)
-eligible_years <- as.integer(names(year_counts[year_counts >= 10]))
-if (!length(eligible_years)) stop("Need ten complete countries in one year.")
-selected_year <- max(eligible_years)
-countries <- complete_data[complete_data$year == selected_year, ]
 keep <- c(sd(countries$ev_sales_share_pct) > 0, sd(countries$ev_stock_share_pct) > 0)
 if (!any(keep)) stop("No varying features remain.")
 
