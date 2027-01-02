@@ -4,7 +4,7 @@ Updated 2026-12-05 (Asia/Singapore).
 
 ## Current state
 
-Complete first code draft implemented at the user's request, entirely in base R. The entire implementation and its checks are now contained in scripts/run.R. Source CSVs/JSON remain unchanged. README contains real commands. No commits or pushes made in this turn.
+Complete base R implementation across two independent top-to-bottom scripts: `scripts/problem1_segmentation.R` and `scripts/problem2_prediction.R` (see latest EV-02 section below; earlier planning and single-script sections below are preserved as historical records). Source CSVs/JSON remain unchanged. README contains current commands. No commits or pushes made in this turn.
 
 ## Measured results
 
@@ -80,3 +80,14 @@ Added two blank lines before numbered sections, a blank line after each section 
 ## Latest publication
 
 User requested committing and pushing the two linear scripts, removal of the former modules/runner, report updates, comments and spacing conventions. Reviewed the exact changed paths and fetched origin; no remote commits needed integration. Earlier execution, output-equivalence and parsed-code checks remain applicable because subsequent edits only changed whitespace. Staged whitespace check is required before commit.
+
+## EV-02 implementation corrections (2027-01-02)
+
+Aligned `Nazarick` via fast-forward to `origin/main` baseline `7f9307518d7323720685db85d5b9e4354bd044ab` before editing. Implemented approved EV-02 corrections in `scripts/problem1_segmentation.R` and `scripts/problem2_prediction.R` while preserving base R, both standalone top-to-bottom scripts (no custom/anonymous functions, no third-party packages), original source files and backward-compatible CSV schemas:
+
+- Problem 2 EDA (`AUD-01`): moved consecutive-year pairing and chronological splitting before model-specific EDA; `descriptive_statistics.csv` and `eda.png` now summarise the 462 initial training pairs (`ev_sales_share_pct`, `ev_stock_share_pct`, `actual_pct`, targets 2011-2023) with a predictor-to-target plot, while `year_coverage.csv` and panel 4 retain full merged historical coverage with clear labels. Regression formula, splits, coefficients and validation/test RMSE/MAE remain unchanged.
+- Problem 1 stability (`AUD-04`): `cluster_stability.csv` computes pairwise agreement strictly over unordered distinct pairs (`upper.tri`), excluding self-pairs. Selected `k = 2` (`n = 37` and `8`, silhouette `0.6795072`, SSE `27.986413`) is unchanged.
+- Input validation, assertions and diagnostics (`AUD-05`–`AUD-08`, `OPT-04`): fixed duplicate `# 4.` heading in Problem 1 (`1..6`), validated `input_dir`, CSV file existence and exact fourth-column indicator headers before creating `output_dir`, expanded inline `stopifnot()` checks, logged dropped zero-variance features and ordered clusters by the first retained feature, set `iso3_target_year` row names on `pairs` for traceable `residual_diagnostics.png` labels, exported `validation_predictions.csv` (matching `predictions.csv` schema), and recorded VIF, top Cook's distance rows, Cook's D > 1 pre-holdout sensitivity (`model_summary.txt`) and cluster spread/outlier/scaling sensitivity (`cluster_diagnostics.txt`).
+- Visualisation clarity (`OPT-03`): applied colourblind-safe base R colours, greedy non-overlapping ISO3 labelling with omission note, integer k-axis ticks, and symmetric 0-100 axes with an explained identity line on `prediction.png`.
+- Verification: both scripts exited 0 on fresh runs with zero warnings; 17 of the 18 original CSV outputs matched `7f930751` exactly, while Problem 2 `descriptive_statistics.csv` changed intentionally to the 462 initial training pairs (`n = 462` for all 3 variables); `validation_predictions.csv` verified at `n = 45` (2024); `lintr` (`infix_spaces_linter`, `commas_linter`) reported 0 warnings on both scripts; all failure/edge-case tests passed, including verifying that missing inputs and invalid/swapped source headers do not create `output_dir`, plus occupied dir, file output path, wrong arg count and zero-variance feature checks.
+- Deferred to next phase (unchanged): Google Doc, `report/draft.txt`, `report/draft.pdf`, student AI evaluations, and source-edition resolution. Changes remain local and uncommitted pending EV-02 acceptance review.
